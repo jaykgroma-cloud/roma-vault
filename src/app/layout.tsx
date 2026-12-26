@@ -39,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         jetbrainsMono.variable
       )}
     >
-      <body className="min-h-dvh bg-background font-sans text-foreground antialiased overflow-x-hidden">
+      <body className="min-h-dvh bg-background font-sans text-foreground antialiased overflow-x-clip">
         <TooltipProvider delay={200}>
           {children}
           <Toaster

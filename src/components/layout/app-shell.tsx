@@ -13,7 +13,8 @@ import {
   Layers,
   LayoutTemplate,
   LogOut,
-  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Server,
   Settings2,
   ShieldCheck,
@@ -90,6 +91,91 @@ function getSpaceIcon(iconName: string) {
   }
 }
 
+function RomaTowerMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn("size-8 shrink-0", className)}
+    >
+      <path
+        d="M8.5 35.8V18.5L20.5 12.8V33.6L8.5 35.8Z"
+        fill="var(--roma-olive)"
+      />
+      <line
+        x1="12.5"
+        y1="20.2"
+        x2="12.5"
+        y2="34.2"
+        stroke="#FFFFFF"
+        strokeOpacity="0.32"
+        strokeWidth="1.2"
+      />
+      <line
+        x1="16.5"
+        y1="18.1"
+        x2="16.5"
+        y2="33.4"
+        stroke="#FFFFFF"
+        strokeOpacity="0.28"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M23.2 33.4V7.2L39.5 14.4V35.8L23.2 33.4Z"
+        fill="var(--primary)"
+      />
+      <path
+        d="M23.2 7.2L39.5 14.4"
+        stroke="var(--roma-gold)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <line
+        x1="27.5"
+        y1="12.6"
+        x2="27.5"
+        y2="33.2"
+        stroke="#FFFFFF"
+        strokeOpacity="0.24"
+        strokeWidth="1.2"
+      />
+      <line
+        x1="31.5"
+        y1="14.4"
+        x2="31.5"
+        y2="33.8"
+        stroke="#FFFFFF"
+        strokeOpacity="0.24"
+        strokeWidth="1.2"
+      />
+      <line
+        x1="35.5"
+        y1="16.2"
+        x2="35.5"
+        y2="34.4"
+        stroke="#FFFFFF"
+        strokeOpacity="0.24"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M4.5 39.6C15.5 34.2 32.5 34.2 43.5 39.6"
+        stroke="var(--primary)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M11 42.6C18.8 39.3 29.2 39.3 37 42.6"
+        stroke="var(--roma-olive)"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeOpacity="0.85"
+      />
+    </svg>
+  );
+}
+
 function SidebarContent({
   spaces,
   totalCount,
@@ -97,6 +183,8 @@ function SidebarContent({
   pathname,
   showAdmin,
   role,
+  collapsed = false,
+  onToggleCollapse,
   onSelectSpace,
   onNavigate,
 }: {
@@ -106,6 +194,8 @@ function SidebarContent({
   pathname: string;
   showAdmin: boolean;
   role: UserRole;
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
   onSelectSpace: (spaceId: string) => void;
   onNavigate?: () => void;
 }) {
@@ -119,38 +209,133 @@ function SidebarContent({
   ];
 
   return (
-    <div className="flex h-full flex-col">
-      {/* Brand Header */}
-      <div className="flex flex-col gap-2.5 border-b border-border/80 px-5 pt-5 pb-4">
-        <RomaLogo compact />
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "inline-flex items-center rounded-full border px-2 py-0.5 font-display text-[0.625rem] font-bold tracking-[0.14em] uppercase",
-              role === "ADMIN"
-                ? "border-roma-gold bg-roma-gold-soft/80 text-roma-navy"
-                : "border-border bg-muted text-muted-foreground"
+    <div className="flex h-full min-h-0 flex-col">
+      {/* 1. Pinned Top Brand Row */}
+      <div
+        className={cn(
+          "shrink-0 border-b border-border/80",
+          collapsed
+            ? "flex flex-col items-center gap-2.5 px-2 py-4"
+            : "flex flex-col gap-2.5 px-4 pt-5 pb-4"
+        )}
+      >
+        {collapsed ? (
+          <>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Link
+                    href="/vault"
+                    onClick={onNavigate}
+                    aria-label="Roma Vault home"
+                    className="flex size-10 items-center justify-center rounded-xl transition-colors hover:bg-muted/70"
+                  >
+                    <RomaTowerMark />
+                  </Link>
+                }
+              />
+              <TooltipContent side="right">Roma Vault</TooltipContent>
+            </Tooltip>
+
+            {onToggleCollapse && (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      onClick={onToggleCollapse}
+                      aria-label="Expand sidebar"
+                      className="flex size-8 items-center justify-center rounded-lg border border-border/80 bg-white/80 text-muted-foreground transition-colors hover:bg-muted hover:text-roma-navy focus-visible:outline-2 focus-visible:outline-ring"
+                    >
+                      <PanelLeftOpen className="size-4" aria-hidden="true" />
+                    </button>
+                  }
+                />
+                <TooltipContent side="right">Expand sidebar</TooltipContent>
+              </Tooltip>
             )}
-          >
-            {role === "ADMIN" ? "IT ADMIN" : "VAULT PORTAL"}
-          </span>
-          <span className="text-[0.625rem] font-medium tracking-[0.12em] text-muted-foreground uppercase">
-            SINCE 1989
-          </span>
-        </div>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <RomaLogo compact />
+              {onToggleCollapse && (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        onClick={onToggleCollapse}
+                        aria-label="Collapse sidebar"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-roma-navy focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <PanelLeftClose className="size-4" aria-hidden="true" />
+                      </button>
+                    }
+                  />
+                  <TooltipContent side="right">Collapse sidebar</TooltipContent>
+                </Tooltip>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "inline-flex items-center rounded-full border px-2 py-0.5 font-display text-[0.625rem] font-bold tracking-[0.14em] uppercase",
+                  role === "ADMIN"
+                    ? "border-roma-gold bg-roma-gold-soft/80 text-roma-navy"
+                    : "border-border bg-muted text-muted-foreground"
+                )}
+              >
+                {role === "ADMIN" ? "IT ADMIN" : "VAULT PORTAL"}
+              </span>
+              <span className="text-[0.625rem] font-medium tracking-[0.12em] text-muted-foreground uppercase">
+                SINCE 1989
+              </span>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Scrollable Navigation + Spaces */}
-      <div className="flex-1 overflow-y-auto px-3 py-4">
-        <div className="flex flex-col gap-1">
-          <p className="px-2.5 pb-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-            Navigation
-          </p>
+      {/* 2. Scrollable Middle Navigation */}
+      <div className="flex-1 space-y-5 overflow-x-hidden overflow-y-auto px-3 py-3">
+        <nav className="flex flex-col gap-1" aria-label="Primary Navigation">
+          {!collapsed && (
+            <p className="px-2.5 pb-1 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+              Navigation
+            </p>
+          )}
+
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive =
               pathname === item.href ||
               (item.href !== "/vault" && pathname.startsWith(item.href));
+
+            if (collapsed) {
+              return (
+                <Tooltip key={item.href}>
+                  <TooltipTrigger
+                    render={
+                      <Link
+                        href={item.href}
+                        onClick={onNavigate}
+                        aria-label={item.label}
+                        className={cn(
+                          "mx-auto flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
+                          isActive
+                            ? "bg-secondary text-primary"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
+                      >
+                        <Icon className="size-4 shrink-0" aria-hidden="true" />
+                      </Link>
+                    }
+                  />
+                  <TooltipContent side="right">{item.label}</TooltipContent>
+                </Tooltip>
+              );
+            }
 
             return (
               <Link
@@ -175,48 +360,111 @@ function SidebarContent({
               </Link>
             );
           })}
-        </div>
+        </nav>
 
-        <Separator className="my-4" />
+        <Separator className={cn(collapsed && "mx-auto w-8")} />
 
         <div className="flex flex-col gap-1">
-          <p className="px-2.5 pb-1.5 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
-            Vault Spaces
-          </p>
+          {!collapsed && (
+            <p className="px-2.5 pb-1 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+              Vault Spaces
+            </p>
+          )}
 
-          <button
-            type="button"
-            onClick={() => {
-              onSelectSpace("all");
-              onNavigate?.();
-            }}
-            className={cn(
-              "flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors",
-              pathname === "/vault" && activeSpaceId === "all"
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            )}
-          >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <Layers className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">All Spaces</span>
-            </span>
-            <span
+          {collapsed ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectSpace("all");
+                      onNavigate?.();
+                    }}
+                    aria-label={`All Spaces (${totalCount})`}
+                    className={cn(
+                      "mx-auto flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
+                      pathname === "/vault" && activeSpaceId === "all"
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    <Layers className="size-4 shrink-0" aria-hidden="true" />
+                  </button>
+                }
+              />
+              <TooltipContent side="right">
+                All Spaces ({totalCount})
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onSelectSpace("all");
+                onNavigate?.();
+              }}
               className={cn(
-                "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium",
+                "flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors",
                 pathname === "/vault" && activeSpaceId === "all"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground"
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
-              {totalCount}
-            </span>
-          </button>
+              <span className="flex min-w-0 items-center gap-2.5">
+                <Layers className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">All Spaces</span>
+              </span>
+              <span
+                className={cn(
+                  "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium",
+                  pathname === "/vault" && activeSpaceId === "all"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
+                )}
+              >
+                {totalCount}
+              </span>
+            </button>
+          )}
 
           {spaces.map((space) => {
             const SpaceIcon = getSpaceIcon(space.icon);
             const isSelected =
               pathname === "/vault" && activeSpaceId === space.id;
+
+            if (collapsed) {
+              return (
+                <Tooltip key={space.id}>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectSpace(space.id);
+                          onNavigate?.();
+                        }}
+                        aria-label={`${space.name} (${space.itemCount})`}
+                        className={cn(
+                          "mx-auto flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
+                          isSelected
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
+                      >
+                        <SpaceIcon
+                          className="size-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    }
+                  />
+                  <TooltipContent side="right">
+                    {space.name} ({space.itemCount})
+                  </TooltipContent>
+                </Tooltip>
+              );
+            }
 
             return (
               <button
@@ -253,22 +501,41 @@ function SidebarContent({
         </div>
       </div>
 
-      {/* Bottom Security Assurance Card */}
-      <div className="mt-auto border-t border-border/80 p-3.5">
-        <div className="mb-8 rounded-xl border border-roma-olive/25 bg-roma-olive-soft/75 p-3">
-          <div className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-2 shrink-0 rounded-full bg-roma-olive"
+      {/* 3. Pinned Bottom Security Footer */}
+      <div className="shrink-0 border-t border-border/60 p-3">
+        {collapsed ? (
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  aria-label="Zero-Cache Session • AES-256"
+                  className="mx-auto flex size-10 items-center justify-center rounded-xl border border-roma-olive/30 bg-roma-olive-soft text-roma-olive transition-colors hover:bg-roma-olive-soft/80"
+                >
+                  <ShieldCheck className="size-4" aria-hidden="true" />
+                </button>
+              }
             />
-            <span className="text-xs font-semibold text-[#4A611C]">
+            <TooltipContent side="right">
               Zero-Cache Session &bull; AES-256
-            </span>
+            </TooltipContent>
+          </Tooltip>
+        ) : (
+          <div className="rounded-xl border border-roma-olive/25 bg-roma-olive-soft/75 p-3">
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="size-2 shrink-0 rounded-full bg-roma-olive"
+              />
+              <span className="text-xs font-semibold text-[#4A611C]">
+                Zero-Cache Session &bull; AES-256
+              </span>
+            </div>
+            <p className="mt-1 text-[0.6875rem] leading-relaxed text-[#4A611C]/80">
+              Memory-only preview state. Secrets stay masked until revealed.
+            </p>
           </div>
-          <p className="mt-1 text-[0.6875rem] leading-relaxed text-[#4A611C]/80">
-            Memory-only preview state. Secrets stay masked until revealed.
-          </p>
-        </div>
+        )}
       </div>
     </div>
   );
@@ -286,6 +553,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     switchRole,
   } = useVaultPreview();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   const showAdmin = canAccessAdmin(currentUser.role);
   const pageTitle = ROUTE_TITLES[pathname] ?? "Roma Vault";
@@ -317,15 +585,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     toast.info("Signed out of Roma Vault preview");
     router.push("/login");
   }
-
-  const railNavItems = [
-    { href: "/vault", label: "Vault", icon: KeyRound },
-    { href: "/templates", label: "Custom Templates", icon: LayoutTemplate },
-    ...(showAdmin
-      ? [{ href: "/admin", label: "Admin Panel", icon: Settings2 }]
-      : []),
-    { href: "/profile", label: "My Profile", icon: UserCircle2 },
-  ];
 
   const roleDropdown = (
     <DropdownMenu>
@@ -480,15 +739,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="relative isolate flex min-h-dvh w-full overflow-x-hidden bg-transparent">
+    <div className="relative isolate flex min-h-dvh w-full overflow-x-clip bg-transparent">
       {/* Low-Opacity Architectural Office Backdrop */}
       <div
         aria-hidden="true"
         className="roma-office-backdrop fixed inset-0 -z-10 pointer-events-none"
       />
 
-      {/* Desktop Fixed Sidebar (xl+) */}
-      <aside className="roma-glass-chrome sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r xl:flex">
+      {/* Unified Sticky Collapsible Sidebar (md+) */}
+      <aside
+        className={cn(
+          "roma-glass-chrome sticky top-0 z-30 hidden h-dvh shrink-0 flex-col border-r transition-[width] duration-200 ease-out md:flex",
+          isSidebarCollapsed ? "w-[76px]" : "w-64"
+        )}
+      >
         <SidebarContent
           spaces={spaces}
           totalCount={items.length}
@@ -496,139 +760,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           pathname={pathname}
           showAdmin={showAdmin}
           role={currentUser.role}
+          collapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
           onSelectSpace={handleSelectSpace}
         />
       </aside>
 
-      {/* Tablet Collapsible Icon Rail (md–xl) */}
-      <aside className="roma-glass-chrome sticky top-0 hidden h-dvh w-[72px] shrink-0 flex-col items-center gap-3 border-r py-4 md:flex xl:hidden">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="Open navigation drawer"
-                className="flex size-10 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
-              >
-                <Menu className="size-5" aria-hidden="true" />
-              </button>
-            }
-          />
-          <TooltipContent side="right">Expand menu &amp; spaces</TooltipContent>
-        </Tooltip>
-
-        <Separator className="w-8" />
-
-        <nav className="flex flex-col items-center gap-1.5" aria-label="Primary">
-          {railNavItems.map((item) => {
-            const Icon = item.icon;
-            const isActive =
-              pathname === item.href ||
-              (item.href !== "/vault" && pathname.startsWith(item.href));
-
-            return (
-              <Tooltip key={item.href}>
-                <TooltipTrigger
-                  render={
-                    <Link
-                      href={item.href}
-                      aria-label={item.label}
-                      className={cn(
-                        "flex size-11 items-center justify-center rounded-xl transition-colors",
-                        isActive
-                          ? "bg-secondary text-primary"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                      )}
-                    >
-                      <Icon className="size-5" aria-hidden="true" />
-                    </Link>
-                  }
-                />
-                <TooltipContent side="right">{item.label}</TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </nav>
-
-        <Separator className="w-8" />
-
-        <div className="flex flex-col items-center gap-1.5">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  onClick={() => handleSelectSpace("all")}
-                  aria-label="All Spaces"
-                  className={cn(
-                    "flex size-11 items-center justify-center rounded-xl transition-colors",
-                    pathname === "/vault" && activeSpaceId === "all"
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                >
-                  <Layers className="size-4" aria-hidden="true" />
-                </button>
-              }
-            />
-            <TooltipContent side="right">
-              All Spaces ({items.length})
-            </TooltipContent>
-          </Tooltip>
-
-          {spaces.map((space) => {
-            const SpaceIcon = getSpaceIcon(space.icon);
-            const isSelected =
-              pathname === "/vault" && activeSpaceId === space.id;
-
-            return (
-              <Tooltip key={space.id}>
-                <TooltipTrigger
-                  render={
-                    <button
-                      type="button"
-                      onClick={() => handleSelectSpace(space.id)}
-                      aria-label={space.name}
-                      className={cn(
-                        "flex size-11 items-center justify-center rounded-xl transition-colors",
-                        isSelected
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                      )}
-                    >
-                      <SpaceIcon className="size-4" aria-hidden="true" />
-                    </button>
-                  }
-                />
-                <TooltipContent side="right">
-                  {space.name} ({space.itemCount})
-                </TooltipContent>
-              </Tooltip>
-            );
-          })}
-        </div>
-
-        <div className="mt-auto mb-6">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <div
-                  aria-label="Zero-Cache Session active"
-                  className="flex size-10 items-center justify-center rounded-full border border-roma-olive/30 bg-roma-olive-soft"
-                >
-                  <span className="size-2.5 rounded-full bg-roma-olive" />
-                </div>
-              }
-            />
-            <TooltipContent side="right">
-              Zero-Cache Session &bull; AES-256
-            </TooltipContent>
-          </Tooltip>
-        </div>
-      </aside>
-
-      {/* Slide-out Navigation Sheet (Tablet & Mobile Spaces) */}
+      {/* Slide-out Navigation Sheet (Mobile Spaces) */}
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent
           side="left"
